@@ -1,6 +1,6 @@
 {
   "name": "chauvin-reading",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Chauvin Reading - leitor de PDFs em formato de livro",
   "main": "main.js",
   "author": "Chauvin",
@@ -9,6 +9,9 @@
     "start": "electron .",
     "dist": "electron-builder"
   },
+  "dependencies": {
+    "electron-updater": "^6.3.9"
+  },
   "devDependencies": {
     "electron": "^33.0.0",
     "electron-builder": "^25.1.8"
@@ -16,12 +19,38 @@
   "build": {
     "appId": "app.chauvin.reading",
     "productName": "Chauvin Reading",
-    "files": ["main.js", "preload.js", "src/**/*", "build/icon.png"],
-    "directories": { "buildResources": "build", "output": "dist" },
-    "fileAssociations": [{ "ext": "pdf", "name": "Documento PDF", "role": "Viewer" }],
-    "win": { "target": "nsis" },
-    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "perMachine": false },
-    "mac": { "target": "dmg", "category": "public.app-category.education" },
-    "linux": { "target": "AppImage", "category": "Office" }
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*",
+      "build/icon.png"
+    ],
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "fileAssociations": [
+      {
+        "ext": "pdf",
+        "name": "Documento PDF",
+        "role": "Viewer"
+      }
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false
+    },
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.education"
+    },
+    "linux": {
+      "target": "AppImage",
+      "category": "Office"
+    }
   }
 }

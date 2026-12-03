@@ -1,4 +1,6 @@
-const { app, BrowserWindow, protocol, dialog } = require('electron');
+const { app, BrowserWindow, protocol, dialog, ipcMain } = require('electron');
+let autoUpdater = null;
+try { autoUpdater = require('electron-updater').autoUpdater; } catch (e) { /* sem atualização automática */ }
 const path = require('path');
 const fs = require('fs');
 
@@ -62,6 +64,36 @@ function createWindow() {
   win.loadURL('app://local/index.html');
 }
 
+// Atualização automática: confere as versões publicadas no GitHub
+function setupUpdates() {
+  if (!autoUpdater || !app.isPackaged) return;
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.logger = { info: (m) => log('atualizador: ' + m), warn: (m) => log('atualizador: ' + m), error: (m) => log('atualizador: ' + m), debug: () => {} };
+  autoUpdater.on('error', (e) => log('atualizador erro: ' + (e && e.message || e)));
+  autoUpdater.on('update-downloaded', async (info) => {
+    const r = await dialog.showMessageBox(win, {
+      type: 'info', buttons: ['Reiniciar agora', 'Depois'], defaultId: 0, cancelId: 1,
+      title: 'Atualização pronta',
+      message: 'A versão ' + info.version + ' do Chauvin Reading foi baixada.',
+      detail: 'Reiniciar agora para instalar? Se escolher Depois, ela será instalada quando você fechar o app.'
+    });
+    if (r.response === 0) autoUpdater.quitAndInstall();
+  });
+  const check = () => autoUpdater.checkForUpdates().catch((e) => log('atualizador falhou: ' + (e && e.message || e)));
+  check();
+  setInterval(check, 6 * 60 * 60 * 1000);
+}
+
+ipcMain.handle('app-version', () => app.getVersion());
+ipcMain.handle('check-update', async () => {
+  if (!autoUpdater || !app.isPackaged) return { ok: false, error: 'indisponível nesta execução' };
+  try {
+    const r = await autoUpdater.checkForUpdates();
+    return { ok: true, current: app.getVersion(), latest: r && r.updateInfo && r.updateInfo.version };
+  } catch (e) { return { ok: false, error: String(e && e.message || e) }; }
+});
+
 app.on('child-process-gone', (_e, d) => log('child-process-gone ' + JSON.stringify(d)));
 
 if (!app.requestSingleInstanceLock()) {
@@ -88,6 +120,7 @@ if (!app.requestSingleInstanceLock()) {
     });
     openPaths(pdfArgs(process.argv));
     createWindow();
+    setupUpdates();
     app.on('window-all-closed', () => app.quit());
   });
 }

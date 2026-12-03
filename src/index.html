@@ -45,8 +45,9 @@
   </div>
   <button class="nav" id="next" aria-label="Próxima página" hidden>›</button>
 </main>
-<footer id="rfoot" hidden><span id="pos">—</span><input id="sl" type="range" min="1" max="1" value="1" aria-label="Posição no livro"></footer>
-<section id="lib" aria-label="Biblioteca">
+<footer id="rfoot" hidden><span id="pos">—</span><input id="sl" type="range" min="1" max="1" value="1" aria-label="Posição no livro"><span id="pct"></span><span id="eta"></span></footer>
+<section id="v-home" class="view" hidden></section>
+<section id="lib" aria-label="Biblioteca" hidden>
   <div class="bar">
     <h2>Biblioteca</h2>
     <input id="q" type="search" placeholder="Buscar livro" aria-label="Buscar livro">
@@ -59,11 +60,20 @@
   </div>
   <div id="emptylib" hidden><h3>Sua biblioteca está vazia</h3><p>Adicione PDFs com o botão acima ou arraste os arquivos para esta janela. Eles ficam guardados neste computador.</p></div>
 </section>
+<section id="v-prog" class="view" hidden></section>
+<section id="v-goals" class="view" hidden></section>
+<section id="v-set" class="view" hidden></section>
+<div id="modal" hidden></div>
+<div id="opening" hidden></div>
 <div id="splash" role="presentation">
   <svg viewBox="0 0 120 80" width="132" aria-hidden="true"><path class="p" d="M60 18C46 10 28 10 12 14v52c16-4 34-4 48 4 14-8 32-8 48-4V14C92 10 74 10 60 18Z"/><path class="p" d="M60 18v52"/></svg>
   <div class="wm">Chauvin Reading</div>
   <p>Sua biblioteca de leitura</p>
 </div>
+<script src="core.js"></script>
+<script src="tracker.js"></script>
+<script src="ui.js"></script>
+<script src="views.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

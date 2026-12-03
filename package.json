@@ -1,6 +1,6 @@
 {
   "name": "chauvin-reading",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Chauvin Reading - leitor de PDFs em formato de livro",
   "main": "main.js",
   "author": "Chauvin",

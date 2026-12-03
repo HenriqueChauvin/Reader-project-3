@@ -1,12 +1,31 @@
-const { app, BrowserWindow, protocol, net } = require('electron');
+const { app, BrowserWindow, protocol, dialog } = require('electron');
 const path = require('path');
 const fs = require('fs');
-const { pathToFileURL } = require('url');
 
 const ROOT = path.join(__dirname, 'src');
+const MIME = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript',
+  '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json',
+  '.wasm': 'application/wasm', '.ttf': 'font/ttf', '.pfb': 'application/octet-stream'
+};
+
 protocol.registerSchemesAsPrivileged([
   { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }
 ]);
+
+// Registro de erros: <pasta de dados do app>/log.txt
+function logFile() { return path.join(app.getPath('userData'), 'log.txt'); }
+function log(msg) {
+  try {
+    fs.mkdirSync(app.getPath('userData'), { recursive: true });
+    fs.appendFileSync(logFile(), new Date().toISOString() + ' ' + msg + '\n');
+  } catch (e) { /* ignora */ }
+}
+process.on('uncaughtException', (e) => {
+  log('uncaughtException ' + (e && e.stack || e));
+  try { dialog.showErrorBox('Chauvin Reading', String(e && e.stack || e) + '\n\nRegistro: ' + logFile()); } catch (_) { /* ignora */ }
+});
+process.on('unhandledRejection', (e) => log('unhandledRejection ' + (e && e.stack || e)));
 
 let win = null;
 let loaded = false;
@@ -14,7 +33,7 @@ const pending = [];
 const pdfArgs = (argv) => argv.slice(1).filter((a) => /\.pdf$/i.test(a) && fs.existsSync(a));
 
 function sendFile(p) {
-  try { win.webContents.send('open-file', path.basename(p), fs.readFileSync(p)); } catch (e) { /* ignora */ }
+  try { win.webContents.send('open-file', path.basename(p), fs.readFileSync(p)); } catch (e) { log('sendFile ' + e); }
 }
 function openPaths(list) {
   list.forEach((p) => (win && loaded ? sendFile(p) : pending.push(p)));
@@ -33,8 +52,17 @@ function createWindow() {
     loaded = true;
     pending.splice(0).forEach(sendFile);
   });
+  win.webContents.on('did-fail-load', (_e, code, desc, url) => log('did-fail-load ' + code + ' ' + desc + ' ' + url));
+  win.webContents.on('render-process-gone', (_e, d) => log('render-process-gone ' + JSON.stringify(d)));
+  win.webContents.on('console-message', (_e, level, message) => { if (level >= 2) log('pagina: ' + message); });
+  // Ctrl+Shift+I abre as ferramentas de diagnóstico
+  win.webContents.on('before-input-event', (e, input) => {
+    if (input.type === 'keyDown' && input.control && input.shift && input.key.toLowerCase() === 'i') win.webContents.toggleDevTools();
+  });
   win.loadURL('app://local/index.html');
 }
+
+app.on('child-process-gone', (_e, d) => log('child-process-gone ' + JSON.stringify(d)));
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();
@@ -44,12 +72,19 @@ if (!app.requestSingleInstanceLock()) {
   });
   app.on('open-file', (e, p) => { e.preventDefault(); openPaths([p]); }); // macOS
   app.whenReady().then(() => {
+    log('iniciado, raiz=' + ROOT);
     protocol.handle('app', (req) => {
-      let p = decodeURIComponent(new URL(req.url).pathname);
-      if (p === '/') p = '/index.html';
-      const full = path.normalize(path.join(ROOT, p));
-      if (!full.startsWith(ROOT)) return new Response('Acesso negado', { status: 403 });
-      return net.fetch(pathToFileURL(full).toString());
+      try {
+        let p = decodeURIComponent(new URL(req.url).pathname);
+        if (p === '/') p = '/index.html';
+        const full = path.normalize(path.join(ROOT, p));
+        if (!full.startsWith(ROOT)) return new Response('Acesso negado', { status: 403 });
+        const body = fs.readFileSync(full);
+        return new Response(body, { headers: { 'Content-Type': MIME[path.extname(full).toLowerCase()] || 'application/octet-stream' } });
+      } catch (e) {
+        log('arquivo nao encontrado: ' + req.url + ' ' + e.message);
+        return new Response('Nao encontrado', { status: 404 });
+      }
     });
     openPaths(pdfArgs(process.argv));
     createWindow();

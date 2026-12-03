@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chauvin Reading</title>
+<meta name="theme-color" content="#0f1720">
+<link rel="stylesheet" href="styles.css">
+<script src="boot.js"></script>
+</head>
+<body>
+<header>
+  <button id="home" class="brand" title="Ir para a biblioteca">Chauvin Reading</button>
+  <h1 id="title" hidden></h1>
+  <div id="tools" hidden>
+    <button id="back">‹ Biblioteca</button>
+    <input id="pg" type="number" min="1" value="1" aria-label="Ir para a página">
+    <button id="view" title="Alternar uma ou duas páginas">Duas páginas</button>
+    <select id="zoom" aria-label="Zoom"><option value="1">Ajustar</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select>
+    <button id="flip" aria-pressed="false" title="Efeito de virar página (no modo duas páginas)">Folhear</button>
+    <button id="night" aria-pressed="false" title="Inverter cores das páginas (N)">Noturno</button>
+    <button id="full" title="Tela cheia (F)">Tela cheia</button>
+    <details id="more"><summary>Páginas</summary>
+      <div class="pop">
+        <label><input id="cover" type="checkbox" checked> Capa sozinha na primeira página</label>
+        <label for="del">Excluir páginas (ex.: 2 ou 2, 5-7)</label>
+        <input id="del" type="text" placeholder="2">
+        <button id="delBtn">Excluir</button>
+        <button id="restore" hidden>Restaurar todas</button>
+        <button id="exp" hidden>Baixar PDF sem as excluídas</button>
+      </div>
+    </details>
+  </div>
+  <button id="theme">Tema</button>
+</header>
+<main id="reader" hidden>
+  <button class="nav" id="prev" aria-label="Página anterior" hidden>‹</button>
+  <div id="stage" class="empty">
+    <div id="book">
+      <div id="empty">
+        <h2>Abra um livro</h2>
+        <p>Escolha um arquivo .pdf ou arraste-o para esta janela. O arquivo é lido no seu computador e não é enviado a lugar nenhum.</p>
+      </div>
+    </div>
+  </div>
+  <button class="nav" id="next" aria-label="Próxima página" hidden>›</button>
+</main>
+<footer id="rfoot" hidden><span id="pos">—</span><input id="sl" type="range" min="1" max="1" value="1" aria-label="Posição no livro"></footer>
+<section id="lib" aria-label="Biblioteca">
+  <div class="bar">
+    <h2>Biblioteca</h2>
+    <input id="q" type="search" placeholder="Buscar livro" aria-label="Buscar livro">
+    <label class="btn primary">Adicionar PDFs<input id="file" type="file" accept=".pdf,application/pdf" multiple></label>
+  </div>
+  <p id="msg" role="status"></p>
+  <div id="libbody">
+    <div id="hero"></div>
+    <div id="grid" class="grid"></div>
+  </div>
+  <div id="emptylib" hidden><h3>Sua biblioteca está vazia</h3><p>Adicione PDFs com o botão acima ou arraste os arquivos para esta janela. Eles ficam guardados neste computador.</p></div>
+</section>
+<div id="splash" role="presentation">
+  <svg viewBox="0 0 120 80" width="132" aria-hidden="true"><path class="p" d="M60 18C46 10 28 10 12 14v52c16-4 34-4 48 4 14-8 32-8 48-4V14C92 10 74 10 60 18Z"/><path class="p" d="M60 18v52"/></svg>
+  <div class="wm">Chauvin Reading</div>
+  <p>Sua biblioteca de leitura</p>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

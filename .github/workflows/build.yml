@@ -1,5 +1,10 @@
-name: Gerar instalador
-on: workflow_dispatch
+name: Publicar versão
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: windows-latest
@@ -8,9 +13,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Configurar o repositório de publicação
+        shell: bash
+        run: |
+          node -e 'const fs=require("fs");const [o,r]=process.env.GITHUB_REPOSITORY.split("/");const p=JSON.parse(fs.readFileSync("package.json","utf8"));p.build.publish=[{provider:"github",owner:o,repo:r,releaseType:"release"}];fs.writeFileSync("package.json",JSON.stringify(p,null,2))'
       - run: npm install
-      - run: npx electron-builder --win --publish never
-      - uses: actions/upload-artifact@v4
-        with:
-          name: instalador-windows
-          path: dist/*.exe
+      - run: npx electron-builder --win --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

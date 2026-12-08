@@ -215,6 +215,18 @@
       });
     }
     draw();
+    var ik = (await CR.db.req('ink', 'readonly', function (x) { return x.index('book').getAll(id); })) || [];
+    if (ik.length) {
+      var ip = panel('Anotações à mão'), gr = E('div', 'inkgrid'); ip.append(gr); s.append(ip);
+      ik.sort(function (a, c) { return a.page - c.page; }).forEach(function (r) {
+        var it = E('div', 'ik'), im2 = E('img'), L = b.order ? b.order.indexOf(r.page) + 1 : r.page, row = E('div', 'dbtn'), go = E('button', 'btn', 'Ir para a página'), del = E('button', 'btn danger2', 'Apagar');
+        im2.src = r.img || ''; im2.alt = 'Página com desenho';
+        go.onclick = function () { CR.open(id, { page: r.page, quick: true }); };
+        del.onclick = async function () { if (!confirm('Apagar os desenhos desta página?')) return; await CR.db.req('ink', 'readwrite', function (x) { return x.delete(r.id); }); it.remove(); };
+        row.append(go, del);
+        it.append(im2, E('b', '', (L > 0 ? 'Página ' + L : 'Página ' + r.page) + ' · ' + r.strokes.length + (r.strokes.length === 1 ? ' traço' : ' traços')), row); gr.append(it);
+      });
+    }
   }
   CR.views = { home: home, prog: prog, goals: goals, set: settings, book: book };
 })();

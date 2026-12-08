@@ -18,13 +18,16 @@
     <button id="view" title="Alternar uma ou duas páginas">Duas páginas</button>
     <select id="zoom" aria-label="Zoom"><option value="1">Ajustar</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select>
     <button id="flip" aria-pressed="false" title="Efeito de virar página (no modo duas páginas)">Folhear</button>
-    <button id="night" aria-pressed="false" title="Inverter cores das páginas (N)">Noturno</button>
+    
     <button id="mark" aria-pressed="false" title="Marca-texto: arraste sobre o trecho (H)">Marcar</button>
     <span id="palette" hidden></span>
+    <button id="ink" aria-pressed="false" title="Desenhar sobre a página com caneta, mesa digitalizadora ou mouse (D)">Desenhar</button>
     <button id="bmenu" title="Menu do livro: marcações e resumo">Marcações</button>
-    <button id="full" title="Tela cheia (F)">Tela cheia</button>
-    <details id="more"><summary>Páginas</summary>
+    
+    <details id="more"><summary>Mais</summary>
       <div class="pop">
+        <button id="night" aria-pressed="false" title="Inverter cores das páginas (N)">Modo noturno</button>
+        <button id="full" title="Tela cheia (F)">Tela cheia</button>
         <label><input id="cover" type="checkbox" checked> Capa sozinha na primeira página</label>
         <label for="del">Excluir páginas (ex.: 2 ou 2, 5-7)</label>
         <input id="del" type="text" placeholder="2">
@@ -68,6 +71,7 @@
 <section id="v-set" class="view" hidden></section>
 <section id="v-book" class="view" hidden></section>
 <div id="modal" hidden></div>
+<div id="inkbar" hidden></div>
 <div id="toast" hidden></div>
 <div id="opening" hidden></div>
 <div id="splash" role="presentation">

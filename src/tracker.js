@@ -2,7 +2,7 @@
 (function () {
   var cm = null, pages = [], pend = null, lastT = Date.now(), lastAct = Date.now(), lastFlush = Date.now(), inS = false, visit = 0, vpages = [];
   var z = function () { return new Array(24).fill(0); };
-  ['mousemove', 'keydown', 'pointerdown', 'wheel', 'touchstart'].forEach(function (e) {
+  ['mousemove', 'pointermove', 'keydown', 'pointerdown', 'wheel', 'touchstart'].forEach(function (e) {
     addEventListener(e, function () { lastAct = Date.now(); }, { passive: true, capture: true });
   });
   function newPend(day) { return { day: day, ms: 0, pg: 0, ss: 0, hr: z() }; }

@@ -16,13 +16,14 @@ window.CR = window.CR || {};
 
   var dbp = new Promise(function (ok, no) {
     try {
-      var r = indexedDB.open('chauvin-reading', 3);
+      var r = indexedDB.open('chauvin-reading', 4);
       r.onupgradeneeded = function () {
         var d = r.result;
         if (!d.objectStoreNames.contains('meta')) d.createObjectStore('meta', { keyPath: 'id' });
         if (!d.objectStoreNames.contains('files')) d.createObjectStore('files');
         if (!d.objectStoreNames.contains('days')) d.createObjectStore('days', { keyPath: 'day' });
         if (!d.objectStoreNames.contains('marks')) d.createObjectStore('marks', { keyPath: 'id', autoIncrement: true }).createIndex('book', 'bookId');
+        if (!d.objectStoreNames.contains('ink')) d.createObjectStore('ink', { keyPath: 'id' }).createIndex('book', 'bookId');
       };
       r.onsuccess = function () { ok(r.result); };
       r.onerror = function () { no(r.error); };

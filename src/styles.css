@@ -232,3 +232,19 @@ button:active,.btn:active{transform:scale(.97)}
 header h1{font:600 .95rem var(--font);letter-spacing:-.01em;color:var(--muted);min-width:0}
 header button,header select,header summary,header input[type=number]{padding:.32rem .7rem;font-size:.84rem}
 @media (min-width:1100px){header{flex-wrap:nowrap}header h1{flex:1 1 0}#tools{flex:none;flex-wrap:nowrap}}
+/* ===== v1.4: desenho com caneta ===== */
+#inkbar{position:fixed;left:50%;bottom:4.9rem;transform:translateX(-50%);width:max-content;z-index:26;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.45rem;max-width:calc(100% - 1.5rem);padding:.45rem .7rem;border-radius:26px;background:var(--glass);border:1px solid var(--gb);-webkit-backdrop-filter:blur(28px) saturate(1.8);backdrop-filter:blur(28px) saturate(1.8);box-shadow:var(--lip),0 16px 44px var(--sh);animation:pop .2s ease-out}
+#inkbar .tl{padding:.35rem .85rem;font-size:.84rem}
+#inkbar .tl.on{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 80%,#fff),var(--accent));color:#fff;border-color:rgba(255,255,255,.4)}
+#inkbar .cd,#inkbar .sz{-webkit-backdrop-filter:none;backdrop-filter:none}
+#inkbar .cd{width:22px;height:22px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.85);box-shadow:0 2px 6px var(--sh)}
+#inkbar .cd.sel{outline:2px solid var(--ink);outline-offset:2px}
+#inkbar .sz{width:30px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+#inkbar .sz i{display:block;border-radius:50%;background:var(--ink)}
+#inkbar .sz.sel{background:var(--accent);border-color:transparent}#inkbar .sz.sel i{background:#fff}
+#inkbar .sep{width:1px;height:22px;background:var(--line);margin:0 .15rem}
+#inkbar.er .cd,#inkbar.er .sz{opacity:.3;pointer-events:none}
+#book.inking canvas{cursor:crosshair;touch-action:none}#book.erasing canvas{cursor:cell}
+.inkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:1rem}
+.ik{display:flex;flex-direction:column;gap:.5rem;padding:.7rem;border-radius:16px;background:var(--glass2);border:1px solid var(--gb);box-shadow:var(--lip)}
+.ik img{width:100%;border-radius:8px;background:#fff;box-shadow:0 6px 16px var(--sh)}

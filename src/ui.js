@@ -16,6 +16,11 @@
       tx.append(bs); box.append(tx); m.append(box);
       var f = bs.querySelector('.primary') || bs.firstChild; if (f) f.focus();
     },
+    toast: function (text, label, fn) {
+      var t = $('toast'); t.replaceChildren(); t.hidden = false; t.append(E('span', '', text));
+      if (label) { var b = E('button', 'btn', label); b.onclick = function () { t.hidden = true; if (fn) fn(); }; t.append(b); }
+      clearTimeout(CR.ui._t); CR.ui._t = setTimeout(function () { t.hidden = true; }, 5500);
+    },
     close: function () { var m = $('modal'); m.hidden = true; m.replaceChildren(); },
     openAnim: function (m, ttl, sub) {
       var o = $('opening'), t0 = Date.now(), skipped = false, min = matchMedia('(prefers-reduced-motion: reduce)').matches ? 250 : 2000;

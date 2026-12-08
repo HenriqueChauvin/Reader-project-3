@@ -11,16 +11,18 @@ window.CR = window.CR || {};
     var h = Math.floor(m / 60);
     return h ? h + ' h' + (m % 60 ? ' ' + pad(m % 60) + ' min' : '') : m + ' min';
   };
+  CR.MARK_COLORS = [{ k: 'yellow', n: 'Amarelo', c: '#ffd60a' }, { k: 'green', n: 'Verde', c: '#30d158' }, { k: 'blue', n: 'Azul', c: '#64d2ff' }, { k: 'pink', n: 'Rosa', c: '#ff6fae' }, { k: 'orange', n: 'Laranja', c: '#ff9f0a' }];
   CR.el = function (t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 
   var dbp = new Promise(function (ok, no) {
     try {
-      var r = indexedDB.open('chauvin-reading', 2);
+      var r = indexedDB.open('chauvin-reading', 3);
       r.onupgradeneeded = function () {
         var d = r.result;
         if (!d.objectStoreNames.contains('meta')) d.createObjectStore('meta', { keyPath: 'id' });
         if (!d.objectStoreNames.contains('files')) d.createObjectStore('files');
         if (!d.objectStoreNames.contains('days')) d.createObjectStore('days', { keyPath: 'day' });
+        if (!d.objectStoreNames.contains('marks')) d.createObjectStore('marks', { keyPath: 'id', autoIncrement: true }).createIndex('book', 'bookId');
       };
       r.onsuccess = function () { ok(r.result); };
       r.onerror = function () { no(r.error); };
@@ -37,7 +39,7 @@ window.CR = window.CR || {};
   }
   CR.db = { tx: tx, req: function (st, mode, fn) { return tx([st], mode, function (s) { return fn(s(st)); }).then(function (r) { return r && r.result; }); } };
 
-  var s = { goal: 20, idle: 3, theme: 'auto', flip: false, cover: true, mode: 2, since: null }, raw = null;
+  var s = { goal: 20, idle: 3, theme: 'auto', flip: false, cover: true, mode: 2, since: null, markColor: 'yellow' }, raw = null;
   try { raw = localStorage.getItem('chauvin:settings'); } catch (e) { /* ignora */ }
   if (raw) { try { Object.assign(s, JSON.parse(raw)); } catch (e) { /* ignora */ } }
   else { try { var ot = localStorage.getItem('leitor:theme'); if (ot) s.theme = ot; if (localStorage.getItem('leitor:flip') === '1') s.flip = true; } catch (e) { /* ignora */ } }

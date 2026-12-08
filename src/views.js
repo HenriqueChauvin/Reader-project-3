@@ -174,5 +174,47 @@
     };
     p2.append(vt, ub, us, rb); s.append(p2);
   }
-  CR.views = { home: home, prog: prog, goals: goals, set: settings };
+
+  // Menu do livro: resumo e marcações
+  async function book(id) {
+    var s = $('v-book'); s.replaceChildren();
+    var b = await CR.db.req('meta', 'readonly', function (x) { return x.get(id); });
+    if (!b) { CR.nav('lib'); return; }
+    var ms = (await CR.db.req('marks', 'readonly', function (x) { return x.index('book').getAll(id); })) || [];
+    var bar = E('div', 'vbar'), bk = E('button', 'btn', '‹ Biblioteca'); bk.onclick = function () { CR.nav('lib'); };
+    bar.append(bk, E('h2', '', CR.title(b))); s.append(bar);
+    var t = tot(b), e = CR.tracker.eta(b, t - (b.cur || 1)), hero = E('div', 'hero'), im = E('img'), tx = E('div'), cs = E('div', 'cards');
+    im.src = b.thumb; im.alt = '';
+    var bt = E('button', 'btn primary', b.last ? 'Continuar lendo' : 'Começar a ler'); bt.onclick = function () { CR.open(id); };
+    cs.append(stat(Math.round((b.cur || 1) / t * 100) + '%', 'lido'), stat(CR.fmt(b.ms || 0), 'tempo no livro'), stat(e == null ? '—' : CR.fmt(e), 'para terminar'), stat(String(ms.length), ms.length === 1 ? 'marcação' : 'marcações'));
+    tx.append(cs, bt); hero.append(im, tx); s.append(hero);
+    var p = panel('Marcações'), f = 'all', chips = E('div', 'chips'), list = E('div', 'mlist'); p.append(chips, list); s.append(p);
+    var cname = function (k) { return CR.MARK_COLORS.find(function (c) { return c.k === k; }) || CR.MARK_COLORS[0]; };
+    function draw() {
+      chips.replaceChildren(); list.replaceChildren();
+      if (!ms.length) { list.append(E('p', 'muted', 'Você ainda não marcou nada neste livro. Abra o livro, toque em Marcar (ou aperte H) e arraste sobre o trecho.')); return; }
+      var all = E('button', 'chip' + (f === 'all' ? ' on' : ''), 'Todas (' + ms.length + ')'); all.onclick = function () { f = 'all'; draw(); }; chips.append(all);
+      CR.MARK_COLORS.forEach(function (c) {
+        var n = ms.filter(function (m) { return m.color === c.k; }).length; if (!n) return;
+        var ch = E('button', 'chip' + (f === c.k ? ' on' : '')), d = E('i', 'dot'); d.style.background = c.c; ch.append(d, document.createTextNode(c.n + ' (' + n + ')')); ch.onclick = function () { f = c.k; draw(); }; chips.append(ch);
+      });
+      ms.filter(function (m) { return f === 'all' || m.color === f; }).sort(function (a, c) { return a.page - c.page || a.created - c.created; }).forEach(function (m) {
+        var it = E('div', 'mk'), img = E('img'), body = E('div', 'mt'), hd = E('div', 'mh'), dot = E('i', 'dot'), L = b.order ? b.order.indexOf(m.page) + 1 : m.page;
+        img.src = m.img; img.alt = 'Trecho marcado'; dot.style.background = cname(m.color).c;
+        hd.append(dot, E('b', '', L > 0 ? 'Página ' + L : 'Página ' + m.page + ' do arquivo (removida do livro)'), E('span', 'muted', fmtDay(CR.day(m.created))));
+        var ta = E('textarea'); ta.placeholder = 'Adicionar uma anotação…'; ta.rows = 2; ta.value = m.note || '';
+        ta.onchange = function () { m.note = ta.value; CR.db.req('marks', 'readwrite', function (x) { return x.put(m); }); };
+        var row = E('div', 'dbtn'), go = E('button', 'btn', 'Ir para a página'), del = E('button', 'btn danger2', 'Excluir');
+        go.onclick = function () { CR.open(id, { page: m.page, quick: true }); };
+        del.onclick = async function () {
+          if (!confirm('Excluir esta marcação?')) return;
+          await CR.db.req('marks', 'readwrite', function (x) { return x.delete(m.id); });
+          ms = ms.filter(function (x) { return x.id !== m.id; }); draw();
+        };
+        row.append(go, del); body.append(hd, ta, row); it.append(img, body); list.append(it);
+      });
+    }
+    draw();
+  }
+  CR.views = { home: home, prog: prog, goals: goals, set: settings, book: book };
 })();

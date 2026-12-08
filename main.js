@@ -25,7 +25,7 @@ function log(msg) {
 }
 process.on('uncaughtException', (e) => {
   log('uncaughtException ' + (e && e.stack || e));
-  try { dialog.showErrorBox('Chauvin Reading', String(e && e.stack || e) + '\n\nRegistro: ' + logFile()); } catch (_) { /* ignora */ }
+  try { dialog.showErrorBox('Akademia', String(e && e.stack || e) + '\n\nRegistro: ' + logFile()); } catch (_) { /* ignora */ }
 });
 process.on('unhandledRejection', (e) => log('unhandledRejection ' + (e && e.stack || e)));
 
@@ -44,7 +44,7 @@ function openPaths(list) {
 function createWindow() {
   win = new BrowserWindow({
     width: 1280, height: 820, minWidth: 640, minHeight: 480,
-    title: 'Chauvin Reading', backgroundColor: '#0f1720', autoHideMenuBar: true,
+    title: 'Akademia', backgroundColor: '#0f1720', autoHideMenuBar: true,
     icon: path.join(__dirname, 'build', 'icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false }
   });
@@ -75,7 +75,7 @@ function setupUpdates() {
     const r = await dialog.showMessageBox(win, {
       type: 'info', buttons: ['Reiniciar agora', 'Depois'], defaultId: 0, cancelId: 1,
       title: 'Atualização pronta',
-      message: 'A versão ' + info.version + ' do Chauvin Reading foi baixada.',
+      message: 'A versão ' + info.version + ' do Akademia foi baixada.',
       detail: 'Reiniciar agora para instalar? Se escolher Depois, ela será instalada quando você fechar o app.'
     });
     if (r.response === 0) autoUpdater.quitAndInstall();

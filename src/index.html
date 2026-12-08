@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Chauvin Reading</title>
+<title>Akademia</title>
 <meta name="theme-color" content="#0f1720">
 <link rel="stylesheet" href="styles.css">
 <script src="boot.js"></script>
 </head>
 <body>
 <header>
-  <button id="home" class="brand" title="Ir para a biblioteca">Chauvin Reading</button>
+  <button id="home" class="brand" title="Ir para a biblioteca">Akademia</button>
   <h1 id="title" hidden></h1>
   <div id="tools" hidden>
     <button id="back">‹ Biblioteca</button>
@@ -19,6 +19,9 @@
     <select id="zoom" aria-label="Zoom"><option value="1">Ajustar</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select>
     <button id="flip" aria-pressed="false" title="Efeito de virar página (no modo duas páginas)">Folhear</button>
     <button id="night" aria-pressed="false" title="Inverter cores das páginas (N)">Noturno</button>
+    <button id="mark" aria-pressed="false" title="Marca-texto: arraste sobre o trecho (H)">Marcar</button>
+    <span id="palette" hidden></span>
+    <button id="bmenu" title="Menu do livro: marcações e resumo">Marcações</button>
     <button id="full" title="Tela cheia (F)">Tela cheia</button>
     <details id="more"><summary>Páginas</summary>
       <div class="pop">
@@ -63,11 +66,13 @@
 <section id="v-prog" class="view" hidden></section>
 <section id="v-goals" class="view" hidden></section>
 <section id="v-set" class="view" hidden></section>
+<section id="v-book" class="view" hidden></section>
 <div id="modal" hidden></div>
+<div id="toast" hidden></div>
 <div id="opening" hidden></div>
 <div id="splash" role="presentation">
   <svg viewBox="0 0 120 80" width="132" aria-hidden="true"><path class="p" d="M60 18C46 10 28 10 12 14v52c16-4 34-4 48 4 14-8 32-8 48-4V14C92 10 74 10 60 18Z"/><path class="p" d="M60 18v52"/></svg>
-  <div class="wm">Chauvin Reading</div>
+  <div class="wm">Akademia</div>
   <p>Sua biblioteca de leitura</p>
 </div>
 <script src="core.js"></script>

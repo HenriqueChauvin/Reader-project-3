@@ -16,13 +16,14 @@ window.CR = window.CR || {};
 
   var dbp = new Promise(function (ok, no) {
     try {
-      var r = indexedDB.open('chauvin-reading', 4);
+      var r = indexedDB.open('chauvin-reading', 5);
       r.onupgradeneeded = function () {
         var d = r.result;
         if (!d.objectStoreNames.contains('meta')) d.createObjectStore('meta', { keyPath: 'id' });
         if (!d.objectStoreNames.contains('files')) d.createObjectStore('files');
         if (!d.objectStoreNames.contains('days')) d.createObjectStore('days', { keyPath: 'day' });
         if (!d.objectStoreNames.contains('marks')) d.createObjectStore('marks', { keyPath: 'id', autoIncrement: true }).createIndex('book', 'bookId');
+        if (!d.objectStoreNames.contains('notes')) d.createObjectStore('notes', { keyPath: 'id', autoIncrement: true });
         if (!d.objectStoreNames.contains('ink')) d.createObjectStore('ink', { keyPath: 'id' }).createIndex('book', 'bookId');
       };
       r.onsuccess = function () { ok(r.result); };
@@ -40,7 +41,7 @@ window.CR = window.CR || {};
   }
   CR.db = { tx: tx, req: function (st, mode, fn) { return tx([st], mode, function (s) { return fn(s(st)); }).then(function (r) { return r && r.result; }); } };
 
-  var s = { goal: 20, idle: 3, theme: 'auto', flip: false, cover: true, mode: 2, since: null, markColor: 'yellow' }, raw = null;
+  var s = { goal: 20, idle: 3, theme: 'auto', flip: false, cover: true, mode: 2, since: null, markColor: 'yellow', name: 'Henrique' }, raw = null;
   try { raw = localStorage.getItem('chauvin:settings'); } catch (e) { /* ignora */ }
   if (raw) { try { Object.assign(s, JSON.parse(raw)); } catch (e) { /* ignora */ } }
   else { try { var ot = localStorage.getItem('leitor:theme'); if (ot) s.theme = ot; if (localStorage.getItem('leitor:flip') === '1') s.flip = true; } catch (e) { /* ignora */ } }

@@ -52,11 +52,14 @@
   <button class="nav" id="next" aria-label="Próxima página" hidden>›</button>
 </main>
 <footer id="rfoot" hidden><span id="pos">—</span><input id="sl" type="range" min="1" max="1" value="1" aria-label="Posição no livro"><span id="pct"></span><span id="eta"></span></footer>
+<div id="shell">
+<aside id="side"></aside>
+<div id="content">
+<div id="topbar"></div>
 <section id="v-home" class="view" hidden></section>
 <section id="lib" aria-label="Biblioteca" hidden>
   <div class="bar">
     <h2>Biblioteca</h2>
-    <input id="q" type="search" placeholder="Buscar livro" aria-label="Buscar livro">
     <label class="btn primary">Adicionar PDFs<input id="file" type="file" accept=".pdf,application/pdf" multiple></label>
   </div>
   <p id="msg" role="status"></p>
@@ -70,6 +73,10 @@
 <section id="v-goals" class="view" hidden></section>
 <section id="v-set" class="view" hidden></section>
 <section id="v-book" class="view" hidden></section>
+<section id="v-fav" class="view" hidden></section>
+<section id="v-notes" class="view" hidden></section>
+</div>
+</div>
 <div id="modal" hidden></div>
 <div id="inkbar" hidden></div>
 <div id="toast" hidden></div>

@@ -1,6 +1,6 @@
 {
   "name": "chauvin-reading",
-  "version": "1.4.1",
+  "version": "1.5.0",
   "description": "Akademia - leitor de PDFs em formato de livro",
   "main": "main.js",
   "author": "Chauvin",
@@ -22,6 +22,7 @@
     "files": [
       "main.js",
       "preload.js",
+      "explore.js",
       "src/**/*",
       "build/icon.png"
     ],

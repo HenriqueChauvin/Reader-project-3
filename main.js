@@ -1,4 +1,5 @@
-const { app, BrowserWindow, protocol, dialog, ipcMain } = require('electron');
+const { app, BrowserWindow, protocol, dialog, ipcMain, shell } = require('electron');
+const explore = require('./explore');
 let autoUpdater = null;
 try { autoUpdater = require('electron-updater').autoUpdater; } catch (e) { /* sem atualização automática */ }
 const path = require('path');
@@ -93,6 +94,13 @@ ipcMain.handle('check-update', async () => {
     return { ok: true, current: app.getVersion(), latest: r && r.updateInfo && r.updateInfo.version };
   } catch (e) { return { ok: false, error: String(e && e.message || e) }; }
 });
+
+ipcMain.handle('explore:search', (e, src, q, page) => explore.search(src, q, page).catch((err) => ({ error: String((err && err.message) || err) })));
+ipcMain.handle('explore:download', async (e, src, id) => {
+  try { const r = await explore.download(src, id, (got, total) => { try { e.sender.send('explore:progress', id, got, total); } catch (x) { /* janela fechada */ } }); return { ok: true, name: r.name, bytes: r.bytes }; }
+  catch (err) { log('explore: ' + ((err && err.message) || err)); return { ok: false, error: String((err && err.message) || err) }; }
+});
+ipcMain.handle('explore:open', (e, url) => { if (explore.canOpen(url)) shell.openExternal(url); });
 
 app.on('child-process-gone', (_e, d) => log('child-process-gone ' + JSON.stringify(d)));
 

@@ -25,6 +25,7 @@
     home: '<path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4v-5h-6v5H5a1 1 0 0 1-1-1z"/>', lib: ICON.lib, prog: ICON.prog, goals: ICON.goals, set: ICON.set,
     fav: '<path d="m12 4 2.4 5 5.4.7-4 3.8 1 5.4-4.8-2.6-4.8 2.6 1-5.4-4-3.8 5.4-.7z"/>',
     notes: '<path d="M7 4h7l4 4v12H7z"/><path d="M14 4v4h4M10 13h5M10 16h5"/>',
+    explore: '<circle cx="12" cy="12" r="8"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
     search: '<circle cx="11" cy="11" r="6"/><path d="m20 20-4-4"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>',
     moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
@@ -35,7 +36,7 @@
   };
   function ico(n, cls) { var s = E('span', cls || 'i'); s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + IC[n] + '</svg>'; return s; }
   var isDark = function () { var t = S.get('theme'); return t === 'auto' ? matchMedia('(prefers-color-scheme: dark)').matches : t === 'dark'; };
-  var NAV = [['home', 'Início'], ['lib', 'Biblioteca'], ['prog', 'Estatísticas'], ['goals', 'Metas'], ['fav', 'Favoritos'], ['notes', 'Caderno de leitura'], ['set', 'Configurações']];
+  var NAV = [['home', 'Início'], ['lib', 'Biblioteca'], ['explore', 'Explorar'], ['prog', 'Estatísticas'], ['goals', 'Metas'], ['fav', 'Favoritos'], ['notes', 'Caderno de leitura'], ['set', 'Configurações']];
   var shell = {};
   function buildShell() {
     var sd = $('side'); sd.replaceChildren();
@@ -96,7 +97,8 @@
       hero.append(im, info, dt);
     } else {
       var ad = E('button', 'btn primary play'); ad.append(ico('plus'), document.createTextNode('Adicionar livro')); ad.onclick = function () { $('file').click(); };
-      var inf2 = E('div', 'hi'); inf2.append(E('h2', '', 'Sua leitura começa aqui'), E('p', 'au', 'Adicione um PDF e o Akademia acompanha o seu progresso, o tempo e as suas marcações.'), ad); hero.append(inf2);
+      var xp = E('button', 'btn play'); xp.append(ico('explore'), document.createTextNode('Explorar livros gratuitos')); xp.onclick = function () { CR.nav('explore'); };
+      var inf2 = E('div', 'hi'); inf2.append(E('h2', '', 'Sua leitura começa aqui'), E('p', 'au', 'Adicione um PDF ou explore livros gratuitos. O Akademia acompanha o seu progresso, o tempo e as suas marcações.'), ad, document.createTextNode(' '), xp); hero.append(inf2);
     }
     var pcard = E('div', 'gcard'), nums = E('div', 'pnums'), a = E('div'), b2 = E('div'), wk = E('div', 'wkb'), done = st.books.filter(function (b) { return b.done; }).length;
     a.append(E('b', '', CR.fmt(tm)), E('span', '', 'Tempo de leitura hoje')); b2.append(E('b', '', String(done)), E('span', '', done === 1 ? 'Livro lido' : 'Livros lidos')); nums.append(a, E('i', 'vs2'), b2);
@@ -118,6 +120,7 @@
       var cv = E('button', 'cvx'), im3 = E('img'); im3.src = b.thumb; im3.alt = CR.title(b); cv.title = CR.title(b); cv.append(im3); cv.onclick = function () { CR.open(b.id); }; row.append(cv);
     });
     var at = E('button', 'addt'); at.append(E('span', '', '+ Adicionar livro')); at.onclick = function () { $('file').click(); }; row.append(at);
+    var xt = E('button', 'addt'); xt.append(E('span', '', 'Explorar livros')); xt.onclick = function () { CR.nav('explore'); }; row.append(xt);
     lc.append(head('lib', 'Sua biblioteca', 'Ver todos', 'lib'), row);
     var tip = TIPS[Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / 864e5) % TIPS.length], tc = E('div', 'gcard tip');
     tc.append(head('bulb', 'Dica do Akademia'), E('p', '', tip[0]));
@@ -355,6 +358,64 @@
       });
     }
   }
-  CR.views = { home: home, prog: prog, goals: goals, set: settings, book: book, fav: fav, notes: notes };
+
+  // ===== Explorar =====
+  var ex = { src: 'ia', q: '', items: [], page: 1, more: false, total: 0, loading: false, err: '' };
+  var SRCS = [['ia', 'Internet Archive'], ['os', 'OpenStax'], ['br', 'Domínio Público e SciELO']];
+  var SITES = [['Domínio Público (MEC)', 'https://dominiopublico.mec.gov.br/pesquisa/PesquisaObraForm.do', 'Obras de domínio público e autorizadas, muitas em português.'], ['SciELO Livros', 'https://books.scielo.org/', 'Livros acadêmicos de acesso aberto, em boa parte em português.']];
+  async function explore() {
+    var s = sec('v-explore', 'Explorar'), X = window.chauvin && window.chauvin.explore;
+    s.append(E('p', 'muted', 'Livros gratuitos e legais, direto das fontes: obras de domínio público e com licença aberta.'));
+    if (!X) { var pn = panel(); pn.append(E('p', 'muted', 'A exploração de livros funciona no aplicativo instalado (Windows). Nesta versão de teste ela não está disponível.')); s.append(pn); return; }
+    var have = {}, prog = {};
+    ((await CR.db.req('meta', 'readonly', function (x) { return x.getAll(); })) || []).forEach(function (b) { if (b.srcKey) have[b.srcKey] = true; });
+    if (!explore._pg) { explore._pg = true; X.onProgress(function (id, got, total) { if (explore._cb && explore._cb[id]) explore._cb[id](got, total); }); }
+    explore._cb = prog;
+    var tabs = E('div', 'chips'), form = E('form', 'xform'), qi = E('input'), go = E('button', 'btn primary', 'Buscar'), out = E('div'), more = E('button', 'btn', 'Carregar mais');
+    qi.type = 'search'; qi.placeholder = ex.src === 'os' ? 'Filtrar por título, autor ou assunto' : 'Buscar por título ou autor'; qi.value = ex.q; go.type = 'submit'; form.append(qi, go);
+    SRCS.forEach(function (t) { var b = E('button', 'chip' + (ex.src === t[0] ? ' on' : ''), t[1]); b.onclick = function () { ex.src = t[0]; ex.q = ''; ex.items = []; explore(); }; tabs.append(b); });
+    form.onsubmit = function (e) { e.preventDefault(); ex.q = qi.value.trim(); load(true); };
+    more.onclick = function () { ex.page++; load(false); };
+    s.append(tabs); if (ex.src !== 'br') s.append(form); s.append(out);
+    s.append(E('p', 'muted', 'No Internet Archive, o app mostra só obras anteriores a 1931 ou com licença aberta (dados do próprio site). As regras de domínio público variam de país para país, então confira antes de compartilhar um livro.'));
+    async function load(reset) {
+      if (reset) { ex.items = []; ex.page = 1; ex.more = false; }
+      ex.loading = true; ex.err = ''; draw();
+      var r; try { r = await X.search(ex.src, ex.q, ex.page); } catch (e) { r = { error: String((e && e.message) || e) }; }
+      ex.loading = false; if (r.error) ex.err = r.error; else { ex.items = ex.items.concat(r.items); ex.more = r.more; ex.total = r.total; }
+      draw();
+    }
+    function card(it) {
+      var c = E('article', 'xcard'), cv = E('div', 'xcv'), im = E('img'), key = it.src + ':' + it.id, bt = E('button', 'btn primary', have[key] ? 'Na biblioteca ✓' : 'Adicionar à biblioteca'), lk = E('button', 'lnk', 'Ver no site');
+      im.src = it.cover; im.alt = ''; im.loading = 'lazy'; im.onerror = function () { im.remove(); cv.append(E('span', 'xph', (it.title || '?').charAt(0))); }; cv.append(im);
+      bt.disabled = !!have[key]; lk.onclick = function () { if (it.page) X.open(it.page); };
+      bt.onclick = async function () {
+        bt.disabled = true; bt.textContent = 'Baixando… 0%'; prog[it.id] = function (g, t) { bt.textContent = t ? 'Baixando… ' + Math.round(g / t * 100) + '%' : 'Baixando… ' + Math.round(g / 1048576) + ' MB'; };
+        var r; try { r = await X.download(it.src, it.id); } catch (e) { r = { ok: false, error: String((e && e.message) || e) }; }
+        delete prog[it.id];
+        if (!r.ok) { bt.disabled = false; bt.textContent = 'Tentar de novo'; CR.ui.toast('Não foi possível baixar: ' + r.error); return; }
+        bt.textContent = 'Adicionando…';
+        var f = new File([r.bytes], r.name, { type: 'application/pdf' }); f.__meta = { srcKey: key, author: it.author || '', title: it.title };
+        await CR.addFiles([f], false, true); have[key] = true; bt.textContent = 'Na biblioteca ✓';
+      };
+      var tx = E('div', 'xt'), meta = [it.author, it.year, it.license].filter(Boolean).join(' · ');
+      tx.append(E('b', '', it.title), E('span', 'muted', meta), bt, lk); c.append(cv, tx); return c;
+    }
+    function draw() {
+      out.replaceChildren();
+      if (ex.src === 'br') {
+        var p = panel('Duas fontes em português'); p.append(E('p', 'muted', 'Estes sites não têm uma interface de busca que o Akademia possa usar com segurança. Abra o site, baixe o PDF e adicione-o na Biblioteca (botão Adicionar PDFs ou arrastando o arquivo para a janela).'));
+        SITES.forEach(function (t) { var row = E('div', 'row'), l = E('div'), b = E('button', 'btn', 'Abrir o site'); l.append(E('b', '', t[0]), E('small', '', t[2])); b.onclick = function () { X.open(t[1]); }; row.append(l, b); p.append(row); });
+        out.append(p); return;
+      }
+      if (ex.err) out.append(E('p', 'muted', 'Não foi possível carregar a lista (' + ex.err + '). Verifique a conexão com a internet e tente de novo.'));
+      if (!ex.items.length && !ex.loading && !ex.err) out.append(E('p', 'muted', ex.q ? 'Nenhum livro encontrado para essa busca.' : 'Digite um título ou autor para buscar.'));
+      var g = E('div', 'xgrid'); ex.items.forEach(function (it) { g.append(card(it)); }); out.append(g);
+      if (ex.loading) out.append(E('p', 'muted', 'Carregando…'));
+      else if (ex.more) { var w = E('div', 'xmore'); w.append(more); out.append(w); }
+    }
+    if (ex.src === 'br') draw(); else if (!ex.items.length && !ex.loading) load(true); else draw();
+  }
+  CR.views = { home: home, prog: prog, goals: goals, set: settings, book: book, fav: fav, notes: notes, explore: explore };
   buildShell();
 })();
